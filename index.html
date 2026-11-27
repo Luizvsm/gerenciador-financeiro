@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <title>Fluxo — seu financeiro em equilíbrio</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#inicio" aria-label="Fluxo, página inicial">
+          <span class="brand-mark">f</span>
+          <span>fluxo<span class="brand-period">.</span></span>
+        </a>
+        <p class="nav-caption">MENU</p>
+        <nav class="side-nav" aria-label="Navegação principal">
+          <a class="nav-link active" href="#inicio"><span class="nav-icon">⌂</span> Visão geral</a>
+          <a class="nav-link" href="#contas"><span class="nav-icon">▤</span> Minhas contas</a>
+          <a class="nav-link" href="#projecao"><span class="nav-icon">◷</span> Projeção</a>
+        </nav>
+        <div class="sidebar-note">
+          <span class="note-icon">✦</span>
+          <p>Pequenos passos hoje, mais tranquilidade amanhã.</p>
+        </div>
+        <div class="profile">
+          <span class="avatar">👋</span>
+          <div><strong>Meu espaço</strong><small>Controle pessoal</small></div>
+          <span class="profile-more">···</span>
+        </div>
+      </aside>
+
+      <main id="inicio" class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">SEU RESUMO FINANCEIRO</p>
+            <h1>Visão geral</h1>
+          </div>
+          <div class="topbar-date"><span class="calendar-icon">▦</span><span id="todayLabel"></span></div>
+        </header>
+
+        <section class="welcome-row">
+          <div>
+            <h2>Suas finanças, <span>no seu ritmo.</span></h2>
+            <p>Acompanhe suas contas e planeje os próximos passos.</p>
+          </div>
+          <a class="button button-primary" href="#adicionar-conta"><span>＋</span> Adicionar conta</a>
+        </section>
+
+        <section class="summary-grid" aria-label="Resumo deste mês">
+          <article class="summary-card">
+            <div class="summary-top"><span>Receitas do mês</span><span class="summary-icon income-icon">↙</span></div>
+            <strong id="receitas">R$ 0,00</strong>
+            <small>Entradas previstas neste mês</small>
+          </article>
+          <article class="summary-card">
+            <div class="summary-top"><span>Despesas do mês</span><span class="summary-icon expense-icon">↗</span></div>
+            <strong id="gastos">R$ 0,00</strong>
+            <small>Saídas previstas neste mês</small>
+          </article>
+          <article class="summary-card balance-card">
+            <div class="summary-top"><span>Saldo previsto</span><span class="summary-icon balance-icon">＝</span></div>
+            <strong id="saldo">R$ 0,00</strong>
+            <small>Receitas menos despesas do mês</small>
+          </article>
+          <article class="summary-card">
+            <div class="summary-top"><span>Contas cadastradas</span><span class="summary-icon count-icon">▤</span></div>
+            <strong id="totalContas">0</strong>
+            <small>Recorrentes e variáveis</small>
+          </article>
+        </section>
+
+        <section class="content-grid">
+          <article id="adicionar-conta" class="panel form-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">NOVO LANÇAMENTO</p><h2>Adicionar conta</h2></div>
+              <span class="heading-icon">＋</span>
+            </div>
+            <form id="formConta">
+              <label for="descricao">Nome da conta</label>
+              <input id="descricao" name="descricao" type="text" placeholder="Ex.: Conta de luz" maxlength="80" required />
+              <div class="form-row">
+                <div class="field">
+                  <label for="valor">Valor</label>
+                  <div class="currency-input"><span>R$</span><input id="valor" name="valor" type="number" min="0.01" step="0.01" placeholder="0,00" required /></div>
+                </div>
+                <div class="field">
+                  <label for="tipo">Tipo</label>
+                  <select id="tipo" name="tipo"><option value="despesa">Despesa</option><option value="receita">Receita</option></select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="natureza">Frequência</label>
+                  <select id="natureza" name="natureza"><option value="variavel">Variável</option><option value="recorrente">Recorrente</option></select>
+                </div>
+                <div id="frequenciaField" class="field hidden">
+                  <label for="frequencia">Repetição</label>
+                  <select id="frequencia" name="frequencia"><option value="mensal">Todo mês</option><option value="anual">Todo ano</option></select>
+                </div>
+              </div>
+              <label for="data">Data de vencimento</label>
+              <input id="data" name="data" type="date" required />
+              <button class="button button-primary submit-button" type="submit">Salvar conta <span>→</span></button>
+              <p class="save-hint"><span class="save-dot"></span> Salvamento automático neste dispositivo</p>
+              <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
+            </form>
+          </article>
+
+          <article id="projecao" class="panel forecast-panel">
+            <div class="panel-heading forecast-heading">
+              <div><p class="eyebrow">PLANEJE COM ANTECEDÊNCIA</p><h2>Projeção de contas</h2></div>
+              <span class="forecast-badge">Próximos 6 meses</span>
+            </div>
+            <p class="panel-subtitle">Saldo mensal estimado com base nas contas cadastradas.</p>
+            <div id="forecastChart" class="forecast-chart" role="img" aria-label="Projeção do saldo mensal"></div>
+            <div class="chart-legend"><span><i class="legend-dot income-dot"></i> Receitas</span><span><i class="legend-dot expense-dot"></i> Despesas</span></div>
+            <div class="forecast-total">
+              <div><span>Saldo acumulado no período</span><small>Considerando as contas previstas</small></div>
+              <strong id="saldoProjetado">R$ 0,00</strong>
+            </div>
+            <div class="upcoming-heading"><h3>Próximos vencimentos</h3><span id="upcomingCount">0 contas</span></div>
+            <ul id="listaProximas" class="upcoming-list"></ul>
+          </article>
+        </section>
+
+        <section id="contas" class="panel accounts-panel">
+          <div class="panel-heading accounts-heading">
+            <div><p class="eyebrow">ACOMPANHAMENTO</p><h2>Minhas contas</h2></div>
+            <label class="filter-wrap" for="filtro"><span>Mostrar</span>
+              <select id="filtro"><option value="todas">Todas as contas</option><option value="receita">Receitas</option><option value="despesa">Despesas</option><option value="recorrente">Recorrentes</option><option value="variavel">Variáveis</option></select>
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Conta</th><th>Tipo</th><th>Frequência</th><th>Próximo vencimento</th><th>Valor</th><th><span class="sr-only">Ações</span></th></tr></thead>
+              <tbody id="listaContas"></tbody>
+            </table>
+            <div id="emptyState" class="empty-state"><span>✦</span><strong>Nenhuma conta por aqui</strong><p>Adicione uma conta para começar sua projeção financeira.</p></div>
+          </div>
+        </section>
+        <footer class="footer"><span>Fluxo <span class="brand-period">•</span> seu dinheiro, com mais clareza.</span><span id="saveStatus">Alterações salvas automaticamente</span></footer>
+      </main>
+    </div>
+    <script type="module" src="/script.js"></script>
+  </body>
+</html>
