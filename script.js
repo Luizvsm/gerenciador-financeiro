@@ -1,8 +1,26 @@
 import "./style.css";
+import { createClient } from "@supabase/supabase-js";
 
 const STORAGE_KEY = "fluxo.contas.v1";
 const LEGACY_KEY = "movimentacoes";
 const $ = (id) => document.getElementById(id);
+const authScreen = $("authScreen");
+const appShell = $("appShell");
+const authForm = $("authForm");
+const authEmailInput = $("authEmail");
+const authPasswordInput = $("authPassword");
+const authConfirmPasswordInput = $("authConfirmPassword");
+const authConfirmPasswordField = $("authConfirmPasswordField");
+const authMessage = $("authMessage");
+const authConfigMessage = $("authConfigMessage");
+const authSubmit = $("authSubmit");
+const authModeToggle = $("authModeToggle");
+const authReset = $("authReset");
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabase = supabaseUrl && supabaseAnonKey
+  ? createClient(supabaseUrl, supabaseAnonKey)
+  : null;
 const form = $("formConta");
 const descriptionInput = $("descricao");
 const amountInput = $("valor");
@@ -23,31 +41,34 @@ function localDate(date) {
 
 const today = localDate(new Date());
 
-function loadAccounts() {
+function loadAccounts(userStorageKey) {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = localStorage.getItem(userStorageKey);
     if (stored !== null) {
       const parsed = JSON.parse(stored);
       if (!Array.isArray(parsed)) throw new Error("O formato dos dados salvos é inválido.");
       return parsed.filter(isValidAccount);
     }
 
-    const legacy = localStorage.getItem(LEGACY_KEY);
+    const existing = localStorage.getItem(STORAGE_KEY);
+    const legacy = existing === null ? localStorage.getItem(LEGACY_KEY) : existing;
     if (legacy === null) return [];
     const oldEntries = JSON.parse(legacy);
-    if (!Array.isArray(oldEntries)) throw new Error("O formato dos lançamentos antigos é inválido.");
-    const migrated = oldEntries
-      .filter((entry) => entry && typeof entry.descricao === "string" && Number(entry.valor) > 0)
-      .map((entry, index) => ({
-        id: String(entry.id || `migrado-${index}-${Date.now()}`),
-        descricao: entry.descricao.trim(),
-        valor: Number(entry.valor),
-        tipo: entry.tipo === "receita" ? "receita" : "despesa",
-        natureza: "variavel",
-        frequencia: null,
-        data: today,
-      }));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+    if (!Array.isArray(oldEntries)) throw new Error("O formato dos lançamentos salvos é inválido.");
+    const migrated = existing !== null
+      ? oldEntries.filter(isValidAccount)
+      : oldEntries
+        .filter((entry) => entry && typeof entry.descricao === "string" && Number(entry.valor) > 0)
+        .map((entry, index) => ({
+          id: String(entry.id || `migrado-${index}-${Date.now()}`),
+          descricao: entry.descricao.trim(),
+          valor: Number(entry.valor),
+          tipo: entry.tipo === "receita" ? "receita" : "despesa",
+          natureza: "variavel",
+          frequencia: null,
+          data: today,
+        }));
+    localStorage.setItem(userStorageKey, JSON.stringify(migrated));
     return migrated;
   } catch (error) {
     console.error("Não foi possível carregar as contas salvas.", error);
@@ -71,11 +92,13 @@ function isDateKey(value) {
   return !Number.isNaN(date.getTime()) && localDate(date) === value;
 }
 
-let accounts = loadAccounts();
+let accounts = [];
+let userStorageKey = null;
 
 function saveAccounts() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
+    if (!userStorageKey) throw new Error("Não há usuário autenticado para salvar as contas.");
+    localStorage.setItem(userStorageKey, JSON.stringify(accounts));
     $("saveStatus").textContent = "Alterações salvas automaticamente";
     return true;
   } catch (error) {
@@ -366,4 +389,148 @@ $("todayLabel").textContent = new Intl.DateTimeFormat("pt-BR", {
   weekday: "long", day: "numeric", month: "long",
 }).format(new Date());
 dateInput.value = today;
-render();
+
+let authMode = "signin";
+
+function showAuthMessage(message, isError = false) {
+  authMessage.textContent = message;
+  authMessage.classList.toggle("error", isError);
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const isSignup = mode === "signup";
+  const isRecovery = mode === "recovery";
+  $("authTitle").textContent = isRecovery
+    ? "Escolha uma nova senha"
+    : isSignup ? "Crie sua conta" : "Boas-vindas de volta";
+  $("authDescription").textContent = isRecovery
+    ? "Defina uma nova senha para acessar seu espaço."
+    : isSignup ? "Cadastre seu e-mail para começar a organizar suas finanças."
+      : "Entre para acessar seu espaço financeiro.";
+  authSubmit.textContent = isRecovery ? "Salvar nova senha" : isSignup ? "Criar conta" : "Entrar";
+  authModeToggle.hidden = isRecovery;
+  authReset.hidden = isSignup || isRecovery;
+  $("authSwitchText").hidden = isRecovery;
+  authConfirmPasswordField.hidden = !isRecovery;
+  authConfirmPasswordInput.required = isRecovery;
+  authPasswordInput.autocomplete = isSignup || isRecovery ? "new-password" : "current-password";
+  if (!isRecovery) authConfirmPasswordInput.value = "";
+  showAuthMessage("");
+}
+
+function setAuthenticatedUser(user) {
+  if (!user) {
+    accounts = [];
+    userStorageKey = null;
+    appShell.hidden = true;
+    authScreen.hidden = false;
+    setAuthMode("signin");
+    return;
+  }
+  userStorageKey = `${STORAGE_KEY}:${user.id}`;
+  accounts = loadAccounts(userStorageKey);
+  $("profileName").textContent = user.email || "Meu espaço";
+  appShell.hidden = false;
+  authScreen.hidden = true;
+  render();
+}
+
+async function submitAuthForm(event) {
+  event.preventDefault();
+  if (!supabase) return;
+
+  authSubmit.disabled = true;
+  showAuthMessage("");
+  try {
+    const email = authEmailInput.value.trim();
+    const password = authPasswordInput.value;
+    if (authMode === "signup") {
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) throw error;
+      if (!data.session) {
+        showAuthMessage("Conta criada. Confira seu e-mail para confirmar o cadastro.");
+      }
+    } else if (authMode === "recovery") {
+      if (password !== authConfirmPasswordInput.value) {
+        showAuthMessage("As senhas não coincidem.", true);
+        return;
+      }
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      await supabase.auth.signOut();
+      authPasswordInput.value = "";
+      setAuthMode("signin");
+      showAuthMessage("Senha atualizada. Entre com sua nova senha.");
+    } else {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+    }
+  } catch (error) {
+    console.error("Não foi possível concluir a autenticação.", error);
+    showAuthMessage(error.message || "Não foi possível concluir. Tente novamente.", true);
+  } finally {
+    authSubmit.disabled = false;
+  }
+}
+
+async function requestPasswordReset() {
+  if (!supabase) return;
+  const email = authEmailInput.value.trim();
+  if (!email) {
+    showAuthMessage("Informe seu e-mail para receber o link de redefinição.", true);
+    authEmailInput.focus();
+    return;
+  }
+  authReset.disabled = true;
+  showAuthMessage("");
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin,
+    });
+    if (error) throw error;
+    showAuthMessage("Se este e-mail estiver cadastrado, você receberá um link para redefinir a senha.");
+  } catch (error) {
+    console.error("Não foi possível solicitar a redefinição de senha.", error);
+    showAuthMessage(error.message || "Não foi possível enviar o link. Tente novamente.", true);
+  } finally {
+    authReset.disabled = false;
+  }
+}
+
+async function signOut() {
+  if (!supabase) return;
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    console.error("Não foi possível sair da conta.", error);
+    showMessage("Não foi possível encerrar a sessão. Tente novamente.", true);
+  }
+}
+
+authForm.addEventListener("submit", submitAuthForm);
+authModeToggle.addEventListener("click", () => {
+  setAuthMode(authMode === "signup" ? "signin" : "signup");
+});
+authReset.addEventListener("click", requestPasswordReset);
+$("signOutButton").addEventListener("click", signOut);
+$("mobileSignOutButton").addEventListener("click", signOut);
+
+if (!supabase) {
+  authScreen.hidden = false;
+  authConfigMessage.hidden = false;
+  authConfigMessage.textContent = "Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no arquivo .env.local para ativar o login.";
+  [authEmailInput, authPasswordInput, authConfirmPasswordInput, authSubmit, authModeToggle, authReset]
+    .forEach((element) => { element.disabled = true; });
+  authModeToggle.hidden = true;
+  authReset.hidden = true;
+} else {
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY" && session) {
+      appShell.hidden = true;
+      authScreen.hidden = false;
+      setAuthMode("recovery");
+      return;
+    }
+    setAuthenticatedUser(session?.user || null);
+  });
+}

@@ -7,7 +7,33 @@
     <title>Fluxo — seu financeiro em equilíbrio</title>
   </head>
   <body>
-    <div class="app-shell">
+    <main id="authScreen" class="auth-screen" hidden>
+      <section class="auth-card" aria-labelledby="authTitle">
+        <a class="brand auth-brand" href="#" aria-label="Fluxo">
+          <span class="brand-mark">f</span>
+          <span>fluxo<span class="brand-period">.</span></span>
+        </a>
+        <p class="eyebrow">SUAS FINANÇAS, NO SEU RITMO</p>
+        <h1 id="authTitle">Boas-vindas de volta</h1>
+        <p id="authDescription" class="auth-description">Entre para acessar seu espaço financeiro.</p>
+        <p id="authConfigMessage" class="auth-config" hidden></p>
+        <form id="authForm" class="auth-form">
+          <label for="authEmail">E-mail</label>
+          <input id="authEmail" name="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" required />
+          <label for="authPassword">Senha</label>
+          <input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo de 6 caracteres" required />
+          <div id="authConfirmPasswordField" hidden>
+            <label for="authConfirmPassword">Confirmar nova senha</label>
+            <input id="authConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Digite a senha novamente" />
+          </div>
+          <button id="authSubmit" class="button button-primary auth-submit" type="submit">Entrar</button>
+        </form>
+        <button id="authReset" class="auth-text-button" type="button">Esqueci minha senha</button>
+        <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+        <p class="auth-switch"><span id="authSwitchText">Ainda não tem uma conta?</span> <button id="authModeToggle" class="auth-text-button" type="button">Criar conta</button></p>
+      </section>
+    </main>
+    <div id="appShell" class="app-shell" hidden>
       <aside class="sidebar">
         <a class="brand" href="#inicio" aria-label="Fluxo, página inicial">
           <span class="brand-mark">f</span>
@@ -25,8 +51,8 @@
         </div>
         <div class="profile">
           <span class="avatar">👋</span>
-          <div><strong>Meu espaço</strong><small>Controle pessoal</small></div>
-          <span class="profile-more">···</span>
+          <div class="profile-details"><strong id="profileName">Meu espaço</strong><small>Controle pessoal</small></div>
+          <button id="signOutButton" class="sign-out-button" type="button" aria-label="Sair da conta" title="Sair">↗</button>
         </div>
       </aside>
 
@@ -37,6 +63,7 @@
             <h1>Visão geral</h1>
           </div>
           <div class="topbar-date"><span class="calendar-icon">▦</span><span id="todayLabel"></span></div>
+          <button id="mobileSignOutButton" class="mobile-sign-out-button" type="button">Sair</button>
         </header>
 
         <section class="welcome-row">

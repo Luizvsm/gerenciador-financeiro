@@ -18,7 +18,27 @@ body { margin: 0; min-width: 360px; min-height: 100vh; }
 a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; }
 button, select { cursor: pointer; }
+.app-shell[hidden], .auth-screen[hidden] { display: none; }
 .app-shell { min-height: 100vh; }
+.auth-screen { display: grid; min-height: 100vh; place-items: center; padding: 24px; background: radial-gradient(ellipse at 50% 0, #eeebff, #f5f7fb 55%); }
+.auth-card { width: min(100%, 410px); border: 1px solid #eff0f5; border-radius: 16px; background: #fff; padding: 34px; box-shadow: 0 16px 48px #24264a0d; }
+.auth-brand { margin: 0 0 32px; padding: 0; }
+.auth-card > .eyebrow { margin: 0 0 8px; }
+.auth-card h1 { margin: 0; font-size: 25px; letter-spacing: -.7px; }
+.auth-description { margin: 8px 0 22px; color: #9294a6; font-size: 13px; line-height: 1.5; }
+.auth-config { margin: -8px 0 18px; border: 1px solid #f0dfb8; border-radius: 8px; background: #fff9eb; padding: 10px 12px; color: #80621f; font-size: 11px; line-height: 1.5; }
+.auth-form { margin: 0; }
+.auth-form label { margin-top: 13px; }
+.auth-form input { width: 100%; height: 43px; border: 1px solid #e8e9f0; border-radius: 8px; background: #fff; padding: 0 12px; color: #45465b; font-size: 13px; outline: none; }
+.auth-form input:focus { border-color: #9b91ed; box-shadow: 0 0 0 3px #7162dc18; }
+.auth-form input:disabled { background: #f7f7fa; cursor: not-allowed; }
+.auth-submit { width: 100%; margin-top: 17px; }
+.auth-text-button { border: 0; background: transparent; padding: 0; color: #6758d8; font-size: 11px; font-weight: 650; }
+.auth-text-button:hover { color: #4e41be; text-decoration: underline; }
+#authReset { display: block; margin: 13px auto 0; }
+.auth-message { min-height: 16px; margin: 14px 0 0; color: #258660; text-align: center; font-size: 11px; line-height: 1.45; }
+.auth-message.error { color: #c74747; }
+.auth-switch { margin: 18px 0 0; color: #9294a6; text-align: center; font-size: 11px; }
 .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 2; display: flex; width: 238px; flex-direction: column; border-right: 1px solid #eceef5; background: #fff; padding: 29px 18px 17px; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px; color: #292a40; font-size: 24px; font-weight: 750; letter-spacing: -1.5px; }
 .brand-mark { display: grid; width: 33px; height: 33px; place-items: center; border-radius: 11px; background: #6b5ce7; color: white; font-size: 22px; font-weight: 700; }
@@ -35,9 +55,12 @@ button, select { cursor: pointer; }
 .profile { display: flex; align-items: center; gap: 10px; border-top: 1px solid #f0f0f4; padding: 16px 3px 0; }
 .avatar { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: #fff2dd; font-size: 16px; }
 .profile strong, .profile small { display: block; }
-.profile strong { font-size: 12px; }
+.profile-details { min-width: 0; flex: 1; }
+.profile strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .profile small { margin-top: 3px; color: #9a9bac; font-size: 10px; }
-.profile-more { margin-left: auto; color: #9495a6; font-size: 19px; }
+.sign-out-button, .mobile-sign-out-button { border: 0; border-radius: 7px; background: transparent; padding: 7px 8px; color: #85869a; font-size: 13px; }
+.sign-out-button:hover, .mobile-sign-out-button:hover { background: #f1efff; color: #6556d7; }
+.mobile-sign-out-button { display: none; }
 .main-content { max-width: 1500px; margin-left: 238px; padding: 29px clamp(24px, 4vw, 58px) 25px; }
 .topbar, .welcome-row, .panel-heading, .summary-top, .accounts-heading, .forecast-total, .upcoming-heading, .footer { display: flex; align-items: center; justify-content: space-between; }
 .topbar { margin-bottom: 29px; }
@@ -174,6 +197,7 @@ th:first-child, td:first-child { padding-left: 4px; }
   .nav-link { flex: 0 0 auto; gap: 7px; padding: 8px 10px; font-size: 11px; }
   .main-content { margin: 0; padding: 20px 16px; }
   .topbar { margin-bottom: 20px; }
+  .mobile-sign-out-button { display: block; }
   .topbar h1 { font-size: 20px; }
   .topbar-date { font-size: 10px; }
   .welcome-row { align-items: flex-start; gap: 12px; }
@@ -194,6 +218,7 @@ th:first-child, td:first-child { padding-left: 4px; }
   .account-name strong { max-width: 115px; }
 }
 @media (max-width: 420px) {
+  .auth-card { padding: 26px 22px; }
   .welcome-row { flex-direction: column; }
   .summary-card > strong { font-size: 16px; }
   .summary-card > small { font-size: 8px; }
